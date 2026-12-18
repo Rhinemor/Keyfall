@@ -1,0 +1,34 @@
+#include <windows.h>
+#include "keyfall-version.h"
+
+101 ICON "Keyfall.ico"
+1 RT_MANIFEST "Keyfall-target.manifest"
+
+1 VERSIONINFO
+FILEVERSION KEYFALL_BUILD
+PRODUCTVERSION KEYFALL_BUILD
+FILEFLAGSMASK 0x3fL
+FILEFLAGS 0
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+FILESUBTYPE 0
+BEGIN
+    BLOCK "StringFileInfo"
+    BEGIN
+        BLOCK "040904B0"
+        BEGIN
+            VALUE "CompanyName", "Keyfall"
+            VALUE "FileDescription", "Keyfall MIDI Player"
+            VALUE "FileVersion", KEYFALL_VERSION
+            VALUE "InternalName", "Keyfall"
+            VALUE "LegalCopyright", "Keyfall 2026"
+            VALUE "OriginalFilename", "Keyfall.exe"
+            VALUE "ProductName", "Keyfall"
+            VALUE "ProductVersion", KEYFALL_VERSION
+        END
+    END
+    BLOCK "VarFileInfo"
+    BEGIN
+        VALUE "Translation", 0x0409, 1200
+    END
+END

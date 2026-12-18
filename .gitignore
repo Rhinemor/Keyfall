@@ -3,3 +3,4 @@
 dist/
 *.xcuserstate
 __pycache__/
+Resources/Banks/*.sf2

@@ -1,0 +1,33 @@
+{
+  "glow" : 0.65,
+  "horizon" : 5,
+  "keyHeight" : 1.15,
+  "measures" : true,
+  "names" : true,
+  "noteWidth" : 0.88,
+  "range" : 0,
+  "rounding" : 0.35,
+  "showOctaves" : true,
+  "skin" : {
+    "accent" : 7098282,
+    "elapsed" : 10054094,
+    "felt" : 14378647,
+    "harmony" : 2,
+    "lanes" : 2169904,
+    "left" : 11835647,
+    "right" : 16748981
+  },
+  "tools" : {
+    "bottom" : true,
+    "expand" : false,
+    "hands" : true,
+    "help" : true,
+    "labels" : true,
+    "level" : true,
+    "practice" : true,
+    "repeatMode" : true,
+    "source" : true,
+    "timeline" : true,
+    "zoom" : false
+  }
+}

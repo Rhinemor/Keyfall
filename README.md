@@ -1,6 +1,6 @@
 # Keyfall
 
-**打开 MIDI，看着音符落到琴键上。** Keyfall 是一款适用于 macOS 和 Windows 的独立 MIDI 播放器。可以听整首曲子，也可以单独练左手或右手，放慢速度，在难点处循环。开启等待跟弹后，弹对当前的音符或和弦，乐曲才会继续。
+Keyfall 是一款适用于 macOS 和 Windows 的独立 MIDI 播放器。macOS支持使用logic乐器库
 
 [项目主页](https://rhinemor.cc/keyfall/) · [全部发行版本](https://github.com/Rhinemor/Keyfall/releases) · [SHA-256 校验值](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/SHA256SUMS.txt)
 
@@ -14,7 +14,7 @@
 | Windows 10 / 11，Intel 或 AMD x64 | [x64 安装程序](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-Windows-x64-Setup.exe) | [x64 ZIP](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-Windows-x64.zip) |
 | Windows 10 / 11，ARM64 | [ARM64 安装程序](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-Windows-arm64-Setup.exe) | [ARM64 ZIP](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-Windows-arm64.zip) |
 
-所有版本都内置 112 种通用旋律音色与标准鼓组，可离线使用。附带《微光练习曲》和《林间小夜曲》两首示范曲。用鼠标点击屏幕琴键即可试奏，也可以在设置中连接 MIDI 键盘。
+所有版本都内置 112 种通用旋律音色与标准鼓组，可离线使用。也可以在设置中连接 MIDI 键盘。
 
 ## Windows 版
 
@@ -36,8 +36,6 @@
 ## macOS 版安装与播放
 
 打开 [Keyfall 1.0.1 安装镜像](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-universal.dmg)，把 Keyfall 拖到 Applications。发行版包含 Apple 芯片与 Intel 两种架构，最低目标系统为 macOS 14，需要支持 Metal 的 Mac。使用本地临时签名，未经 Apple 公证。
-
-1.0.1（构建 4）修复了播放中换曲、换乐器、暂停或跳转时可能发生的音频线程闪退，也修复了从访达启动后，部分大型原厂钢琴因同时打开的采样文件过多而无法加载的问题。此调整只在 Keyfall 进程中生效。升级保留原来的音源选择与界面设置。
 
 “最近打开”由 macOS 管理。安装使用不同临时签名的构建时，macOS 可能清空这份列表。原始 MIDI 文件仍在原处，重新打开即可加入列表。
 

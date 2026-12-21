@@ -122,6 +122,7 @@ def stage(exe):
     help_file = BUILD / '使用说明.txt'
     # Windows Notepad on older builds needs a UTF-8 BOM and CRLF.
     help_file.write_bytes((WIN / help_file.name).read_text(encoding='utf-8')
+                          .replace('@VERSION@', VERSION)
                           .replace('@ARCH@', 'ARM64' if ARCH == 'arm64' else 'x64')
                           .replace('\n', '\r\n').encode('utf-8-sig'))
     files[Path(help_file.name)] = help_file

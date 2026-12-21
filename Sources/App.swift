@@ -17,6 +17,8 @@ final class KeyfallApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var ui: PlayerView!
     var displayLink: CADisplayLink?
     var keyMonitor: Any?
+    var defaultPlayerItem: NSMenuItem?
+    var changingDefaultPlayer = false
     var audioObserver: NSObjectProtocol?
     let transport = Transport()
     let input = MIDIInput()
@@ -209,9 +211,15 @@ final class KeyfallApp: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func application(_ application:NSApplication, open urls:[URL]) {
-        guard let file = urls.first else { return }
-        if ui == nil { pendingURL = file }
-        else { window.makeKeyAndOrderFront(nil); load(file) }
+        guard let file = urls.first(where: { $0.isFileURL }) else { return }
+        guard let ui else { pendingURL = file; return }
+        if window.isMiniaturized { window.deminiaturize(nil) }
+        window.makeKeyAndOrderFront(nil)
+        if !ui.songs.isHidden { closeSongs(play:false) }
+        load(file)
+    }
+    func applicationDidBecomeActive(_ notification:Notification) {
+        refreshDefaultPlayer()
     }
     func applicationShouldTerminateAfterLastWindowClosed(_ sender:NSApplication) -> Bool { true }
     func applicationWillTerminate(_ notification:Notification) {

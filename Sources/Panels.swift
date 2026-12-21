@@ -59,6 +59,7 @@ final class SettingsPane: Flipped {
     let close = Pill("xmark",style:.tool,help:"收起设置（Esc）")
     let reset = Pill("","还原",style:.tag,help:"恢复默认外观和工具栏")
     let keyboard = Pill("pianokeys","选择 MIDI 键盘",style:.filled,help:"外接 MIDI 键盘输入")
+    let defaultPlayer = Pill("music.note","设为默认 MIDI 播放器…",style:.filled,help:"双击 .mid 和 .midi 文件时用 Keyfall 打开")
     let practice = Pill("hand.raised","等待跟弹",style:.filled,help:"等待弹对后继续（W）")
     let focus = Pill("viewfinder","专注模式",style:.filled,help:"隐藏工具栏和侧栏（F）")
     let save = Pill("square.and.arrow.up","导出方案",help:"将当前外观存成 JSON 文件")
@@ -95,6 +96,8 @@ final class SettingsPane: Flipped {
         a.heading("演奏与输入")
         a.row([practice,focus])
         a.row([keyboard],size:36)
+        a.heading("文件打开方式  ·  .mid / .midi")
+        a.row([defaultPlayer],size:36)
         b.heading("配色方案")
         b.row(Skin.presets.map { name,skin in
             option(name,checked:{ $0.skin == skin },edit:{ $0.skin = skin })

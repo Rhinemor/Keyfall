@@ -6,6 +6,9 @@ extension KeyfallApp {
         let main = bar.group("Keyfall")
         main.addItem(ActionItem("关于 Keyfall") { [weak self] in self?.about() })
         main.addItem(ActionItem("显示与练习设置…",key:",") { [weak self] in self?.showSettings() })
+        let player = ActionItem("设为默认 MIDI 播放器…") { [weak self] in self?.setDefaultPlayer() }
+        defaultPlayerItem = player
+        main.addItem(player)
         main.addItem(.separator())
         let services = main.group("服务")
         NSApp.servicesMenu = services

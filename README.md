@@ -2,19 +2,27 @@
 
 Keyfall 是一款适用于 macOS 和 Windows 的独立 MIDI 播放器。macOS支持使用logic乐器库
 
-[项目主页](https://rhinemor.cc/keyfall/) · [全部发行版本](https://github.com/Rhinemor/Keyfall/releases) · [SHA-256 校验值](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/SHA256SUMS.txt)
+[项目主页](https://rhinemor.cc/keyfall/) · [全部发行版本](https://github.com/Rhinemor/Keyfall/releases) · [SHA-256 校验值](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.2/SHA256SUMS.txt)
 
 ![Keyfall 播放《微光练习曲》，左手音符为蓝色，右手音符为绿色](Docs/Images/Windows.png)
 
-## 下载 1.0.1
+## 下载 1.0.2
 
 | 系统 | 安装版 | 免安装版 |
 | --- | --- | --- |
-| macOS 14 及以上，Apple 芯片与 Intel | [通用 DMG](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-universal.dmg) | — |
-| Windows 10 / 11，Intel 或 AMD x64 | [x64 安装程序](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-Windows-x64-Setup.exe) | [x64 ZIP](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-Windows-x64.zip) |
-| Windows 10 / 11，ARM64 | [ARM64 安装程序](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-Windows-arm64-Setup.exe) | [ARM64 ZIP](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-Windows-arm64.zip) |
+| macOS 14 及以上，Apple 芯片与 Intel | [通用 DMG](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.2/Keyfall-1.0.2-universal.dmg) | — |
+| Windows 10 / 11，Intel 或 AMD x64 | [x64 安装程序](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.2/Keyfall-1.0.2-Windows-x64-Setup.exe) | [x64 ZIP](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.2/Keyfall-1.0.2-Windows-x64.zip) |
+| Windows 10 / 11，ARM64 | [ARM64 安装程序](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.2/Keyfall-1.0.2-Windows-arm64-Setup.exe) | [ARM64 ZIP](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.2/Keyfall-1.0.2-Windows-arm64.zip) |
 
 所有版本都内置 112 种通用旋律音色与标准鼓组，可离线使用。也可以在设置中连接 MIDI 键盘。
+
+## 双击 MIDI 文件时用 Keyfall 打开
+
+从 1.0.2 起，可以在 Keyfall 中设置默认播放器。安装时会保留原来的打开方式。
+
+- **macOS** 在菜单栏选择“Keyfall → 设为默认 MIDI 播放器…”。也可以按 ⌘,，在“显示与练习”底部设置。macOS 会同时关联 `.mid` 和 `.midi`。要换回其他应用，在访达中选中一个 MIDI 文件，按 ⌘I，在“打开方式”中选好应用，再点“全部更改”。
+- **Windows 安装版** 按 Ctrl+,，在“显示与练习”底部点击“打开 Windows 默认应用设置”，分别为 `.mid` 和 `.midi` 选择 Keyfall。
+- **Windows 免安装版** 解压到固定位置后，右键单击一个 `.mid` 文件，选择“打开方式 → 选择其他应用”，找到 `Keyfall.exe` 并选“始终”。如需关联 `.midi`，对该类型的文件再操作一次。
 
 ## Windows 版
 
@@ -35,7 +43,7 @@ Keyfall 是一款适用于 macOS 和 Windows 的独立 MIDI 播放器。macOS支
 
 ## macOS 版安装与播放
 
-打开 [Keyfall 1.0.1 安装镜像](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.1/Keyfall-1.0.1-universal.dmg)，把 Keyfall 拖到 Applications。发行版包含 Apple 芯片与 Intel 两种架构，最低目标系统为 macOS 14，需要支持 Metal 的 Mac。使用本地临时签名，未经 Apple 公证。
+打开 [Keyfall 1.0.2 安装镜像](https://github.com/Rhinemor/Keyfall/releases/download/v1.0.2/Keyfall-1.0.2-universal.dmg)，把 Keyfall 拖到 Applications。发行版包含 Apple 芯片与 Intel 两种架构，最低目标系统为 macOS 14，需要支持 Metal 的 Mac。使用本地临时签名，未经 Apple 公证。
 
 “最近打开”由 macOS 管理。安装使用不同临时签名的构建时，macOS 可能清空这份列表。原始 MIDI 文件仍在原处，重新打开即可加入列表。
 
@@ -100,7 +108,7 @@ Keyfall 对原版资源库只读。对于旧路径的 EXS 乐器，它在临时�
 
     python3 Scripts/fetch_banks.py
 
-脚本下载 1.0.1 免安装版 ZIP（约 165 MiB），核对 SHA-256 后仅提取 16 个 SoundFont 文件，并逐个校验。已有任一架构的免安装 ZIP 时，可在命令末尾加上它的本地路径，离线完成准备。脚本不会运行 ZIP 中的程序。
+脚本下载 1.0.2 免安装版 ZIP（约 165 MiB），核对 SHA-256 后仅提取 16 个 SoundFont 文件，并逐个校验。已有 1.0.2 或 1.0.1 的任一架构免安装 ZIP 时，可在命令末尾加上它的本地路径，离线完成准备。脚本不会运行 ZIP 中的程序。
 
 [Windows 的构建与验证说明](Windows/README.md)中列出了 x64 和 ARM64 的编译工具与打包命令。
 

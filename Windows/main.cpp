@@ -7,6 +7,7 @@
 #include <mmsystem.h>
 #include <commdlg.h>
 #include <stdexcept>
+#include <cwchar>
 #include <cwctype>
 
 namespace kf {
@@ -17,10 +18,54 @@ std::wstring wide(const char* s) {
     std::wstring r(n,0);MultiByteToWideChar(CP_UTF8,0,s,-1,r.data(),n);
     r.resize(n-1);return r;
 }
-fs::path installDir(){
+fs::path executablePath(){
     std::wstring name(32768,0);
     name.resize(GetModuleFileNameW(nullptr,name.data(),DWORD(name.size())));
-    return fs::path(name).parent_path();
+    return fs::path(name);
+}
+std::wstring registryText(HKEY hive,const wchar_t* key,const wchar_t* value){
+    std::wstring text(32768,0);
+    DWORD size=DWORD(text.size()*sizeof(wchar_t));
+    if(RegGetValueW(hive,key,value,RRF_RT_REG_SZ|RRF_SUBKEY_WOW6464KEY,
+                    nullptr,text.data(),&size)!=ERROR_SUCCESS||size<sizeof(wchar_t))return {};
+    text.resize(size/sizeof(wchar_t)-1);
+    return text;
+}
+bool registeredPlayer(){
+    // An installed copy can coexist with a portable copy. Direct the user to
+    // the registered app only when its launch command points to this binary.
+    const auto capabilities=registryText(HKEY_CURRENT_USER,L"Software\\RegisteredApplications",L"Keyfall");
+    if(capabilities!=L"Software\\Keyfall\\Capabilities")return false;
+    const auto command=registryText(HKEY_CURRENT_USER,L"Software\\Classes\\Keyfall.MIDI\\shell\\open\\command",nullptr);
+    const auto expected=L"\""+executablePath().wstring()+L"\" \"%1\"";
+    return CompareStringOrdinal(command.c_str(),-1,expected.c_str(),-1,TRUE)==CSTR_EQUAL;
+}
+bool supportsAppDefaultsLink(){
+    // Windows 11 added per-app deep links in the April 2023 cumulative updates.
+    constexpr auto nt=L"Software\\Microsoft\\Windows NT\\CurrentVersion";
+    auto build=std::wcstoul(registryText(HKEY_LOCAL_MACHINE,nt,L"CurrentBuildNumber").c_str(),nullptr,10);
+    if(build>22621)return true;
+    if(build!=22000&&build!=22621)return false;
+    DWORD revision=0,size=sizeof(revision);
+    if(RegGetValueW(HKEY_LOCAL_MACHINE,nt,L"UBR",RRF_RT_REG_DWORD|RRF_SUBKEY_WOW6464KEY,
+                    nullptr,&revision,&size)!=ERROR_SUCCESS)return false;
+    return revision>=(build==22000?1817u:1555u);
+}
+void defaultApps(HWND win){
+    const bool installed=registeredPlayer();
+    if(installed){
+        auto open=[&](const wchar_t* uri){
+            return INT_PTR(ShellExecuteW(win,L"open",uri,nullptr,nullptr,SW_SHOWNORMAL))>32;
+        };
+        if(supportsAppDefaultsLink()&&open(L"ms-settings:defaultapps?registeredAppUser=Keyfall"))return;
+        if(open(L"ms-settings:defaultapps"))return;
+    }
+    std::wstring steps=installed?L"无法打开 Windows 默认应用设置。可改用以下步骤。\n\n":L"";
+    steps+=L"1. 右键单击一个 .mid 文件，选择「打开方式」→「选择其他应用」。\n"
+           L"2. 在电脑上浏览并选择当前程序。\n\n"+executablePath().wstring()+
+           L"\n\n3. 选择「始终」，或勾选「始终使用此应用」后确认。\n"
+           L"4. 如需关联 .midi 文件，请对该类型的文件重复以上步骤。";
+    MessageBoxW(win,steps.c_str(),L"将 Keyfall 设为默认应用",MB_OK|MB_ICONINFORMATION);
 }
 fs::path prefsPath() {
     PWSTR dir=nullptr;
@@ -53,7 +98,7 @@ int menu(HWND window,const std::vector<std::wstring>& labels,int current=-1){
 }
 class App {
 public:
-    fs::path root=installDir()/L"Resources",file,prefFile=prefsPath();
+    fs::path root=executablePath().parent_path()/L"Resources",file,prefFile=prefsPath();
     UI u;
     Graphics graphics;
     Audio audio{root/L"Banks"};
@@ -84,6 +129,7 @@ public:
     void panel(Panel p){
         u.home=false;u.panel=p;u.scroll=0;
         if(p==Panel::voices)u.category=family(u.mix.parts[u.edit<0?u.selected:u.edit].program);
+        if(p==Panel::settings)u.registeredPlayer=registeredPlayer();
         invalidate();
     }
     void toggle(Panel p){panel(u.panel==p?Panel::none:p);}
@@ -295,6 +341,7 @@ public:
         case Cmd::practice:practice(!u.practice);u.mode=u.practice?1:0;break;
         case Cmd::cycle:setLoop(u.loop.a,u.loop.b,!u.loop.enabled);break;
         case Cmd::midi:midiDevice();break;
+        case Cmd::defaultApps:defaultApps(win);break;
         case Cmd::mode:mode(i);break;
         case Cmd::songTab:tab(i);break;
         case Cmd::file:if(i<int(u.files.size()))load(u.files[i]);break;

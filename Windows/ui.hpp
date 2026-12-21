@@ -37,7 +37,7 @@ enum class Cmd {
     none,back,help,open,voices,volume,mute,play,skip,rate,speed,cycle,practice,hand,mixer,names,zoom,settings,full,
     seek,mini,roll,close,resetMix,trackVoice,trackMute,trackSolo,trackLevel,track,voice,restoreVoice,family,
     resetLook,tab,range,measures,octaves,keyHeight,horizon,midi,preset,color,noteWidth,rounding,glow,
-    bottom,tool,importLook,exportLook,mode,songTab,file,clearRecent,license,more,scroll,focus
+    bottom,tool,importLook,exportLook,mode,songTab,file,clearRecent,license,more,scroll,focus,defaultApps
 };
 struct Hit {
     Rect rect{};
@@ -53,6 +53,7 @@ struct UI {
     Loop loop;
     double rate=1;
     bool markerA=false,markerB=false,practice=false,full=false,focus=false,home=false;
+    bool registeredPlayer=false;
     int selected=0,edit=-1,tab=0,category=0,songTab=0,mode=0,hands=2;
     Panel panel=Panel::none;
     float mx=-100,my=-100,scroll=0,maxScroll=0,scrollHeight=0;

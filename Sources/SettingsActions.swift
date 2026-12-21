@@ -16,6 +16,8 @@ extension KeyfallApp {
         p.onTab = { [weak self] in self?.stopColorEdit() }
         p.onColor = { [weak self] index in self?.editColor(index) }
         p.keyboard.onClick = { [weak self] in self?.keyboardMenu() }
+        p.defaultPlayer.onClick = { [weak self] in self?.setDefaultPlayer() }
+        refreshDefaultPlayer()
         p.practice.onClick = ui.bar.practice.onClick
         p.focus.onClick = { [weak self] in self?.ui.sidebar = nil; self?.focus() }
         p.reset.onClick = { [weak self] in
@@ -34,8 +36,63 @@ extension KeyfallApp {
         if ui.sidebar == .settings && page == nil && !ui.focus { ui.sidebar = nil; return }
         ui.focus = false
         ui.sidebar = .settings
+        refreshDefaultPlayer()
         if let page { ui.settings.show(page) }
         ui.settings.configure(look,wait:waiting)
+    }
+
+    @discardableResult
+    func refreshDefaultPlayer() -> Bool {
+        // Ask Launch Services each time, including after a change made in Finder.
+        let app = Bundle.main.bundleURL
+        let current = NSWorkspace.shared.urlForApplication(toOpen: UTType.midi)
+        let selected = current?.resolvingSymlinksInPath().path == app.resolvingSymlinksInPath().path
+        let supported = Bundle.main.object(forInfoDictionaryKey:"CFBundleDocumentTypes") != nil
+        let title = changingDefaultPlayer ? "正在设置默认播放器…" :
+                    selected ? "Keyfall 已是默认 MIDI 播放器" : "设为默认 MIDI 播放器…"
+        let enabled = supported && !selected && !changingDefaultPlayer
+        let hint = selected ? "要更换播放器，请在访达中选中 MIDI 文件，打开“显示简介”并更改“打开方式”。" :
+                   "双击 .mid 和 .midi 文件时用 Keyfall 打开"
+        defaultPlayerItem?.title = title
+        defaultPlayerItem?.isEnabled = enabled
+        defaultPlayerItem?.toolTip = hint
+        if let button = ui?.settings.defaultPlayer {
+            button.caption = title
+            button.glyph = selected ? "checkmark.circle.fill" : "music.note"
+            button.active = selected
+            button.isEnabled = enabled
+            button.toolTip = hint
+            button.setAccessibilityLabel(title)
+        }
+        return selected
+    }
+
+    func setDefaultPlayer() {
+        guard !changingDefaultPlayer, !refreshDefaultPlayer(), defaultPlayerItem?.isEnabled == true else { return }
+        let app = Bundle.main.bundleURL
+        guard (try? app.resourceValues(forKeys:[.volumeIsReadOnlyKey]).volumeIsReadOnly) != true else {
+            errorAlert("请先把 Keyfall 拖到“应用程序”文件夹，从那里启动后再设为默认播放器。")
+            return
+        }
+        // .mid and .midi share one system type. Leave RIFF MIDI and other audio alone.
+        changingDefaultPlayer = true
+        refreshDefaultPlayer()
+        NSWorkspace.shared.setDefaultApplication(at:app, toOpen:UTType.midi) { [weak self] error in
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                changingDefaultPlayer = false
+                if refreshDefaultPlayer() {
+                    ui.show("现在双击 .mid 和 .midi 文件会用 Keyfall 打开")
+                } else if let failure = error as NSError?,
+                          (failure.domain == NSCocoaErrorDomain && failure.code == NSUserCancelledError) ||
+                          (failure.domain == NSOSStatusErrorDomain && failure.code == userCanceledErr) {
+                    ui.show("已保留原来的默认播放器")
+                } else {
+                    let reason = error.map { "\n" + $0.localizedDescription } ?? ""
+                    errorAlert("未能设为默认播放器。\(reason)\n\n也可以在访达中选中一个 .mid 文件，按 ⌘I，在“打开方式”中选择 Keyfall，再点“全部更改”。")
+                }
+            }
+        }
     }
 
     func editColor(_ index:Int) {

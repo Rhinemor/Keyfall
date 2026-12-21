@@ -1,5 +1,6 @@
 import AppKit
 import MetalKit
+import UniformTypeIdentifiers
 
 @main
 struct ViewTests {
@@ -8,6 +9,19 @@ struct ViewTests {
         app.appearance = NSAppearance(named:.darkAqua)
         let res = URL(fileURLWithPath:CommandLine.arguments.count > 1 ? CommandLine.arguments[1] : "Resources")
         let out = URL(fileURLWithPath:CommandLine.arguments.count > 2 ? CommandLine.arguments[2] : ".build")
+        // Verify the actual packaged document declarations without changing Finder preferences.
+        let info = res.lastPathComponent == "Resources" && res.deletingLastPathComponent().lastPathComponent == "Contents"
+            ? res.deletingLastPathComponent().appendingPathComponent("Info.plist") : res.appendingPathComponent("Info.plist")
+        let plist = try PropertyListSerialization.propertyList(from:Data(contentsOf:info),format:nil) as? [String:Any]
+        let docs = plist?["CFBundleDocumentTypes"] as? [[String:Any]] ?? []
+        for ext in ["mid","midi"] {
+            guard UTType(filenameExtension:ext) == .midi,
+                  docs.contains(where: {
+                      ($0["LSItemContentTypes"] as? [String])?.contains(UTType.midi.identifier) == true &&
+                      ($0["CFBundleTypeExtensions"] as? [String])?.contains(ext) == true &&
+                      $0["CFBundleTypeRole"] as? String == "Viewer"
+                  }) else { throw KeyfallError("Missing .\(ext) document support") }
+        }
         let render = try WaterfallRenderer(device:MTLCreateSystemDefaultDevice()!,shader:res.appendingPathComponent("Waterfall.metal"))
         let view = PlayerView(renderer:render)
         let demos = ["Glimmer.mid","Nocturne.mid"].map{res.appendingPathComponent($0)}
@@ -91,6 +105,11 @@ struct ViewTests {
         view.sidebar = .settings
         view.settings.configure(VisualSettings(),wait:false)
         view.layoutSubtreeIfNeeded()
+        let button = view.settings.defaultPlayer
+        guard button.isEnabled, !button.isHiddenOrHasHiddenAncestor,
+              button.frame.width > 200, button.visibleRect.height > 30 else {
+            throw KeyfallError("MIDI default player button is not visible")
+        }
         try capture("Settings")
         var custom = VisualSettings()
         custom.skin = Skin.presets[2].1

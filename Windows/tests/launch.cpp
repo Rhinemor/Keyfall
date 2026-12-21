@@ -1,6 +1,7 @@
 // Launch the packaged GUI in a private QA session, require a painted window,
 // and exercise its own shortcuts. No other application's windows are targeted.
 #include <windows.h>
+#include <shellapi.h>
 #include <cstdio>
 #include <string>
 #include <filesystem>
@@ -30,14 +31,45 @@ int wmain(int argc,wchar_t**argv){
     std::wstring cmd=L"\""+exe.wstring()+L"\"";
     if(argc>2)cmd+=L" \""+std::wstring(argv[2])+L"\"";
     const bool transport=argc==4&&std::wstring(argv[3])==L"--transport";
-    if(!CreateProcessW(exe.c_str(),cmd.data(),nullptr,nullptr,FALSE,0,nullptr,exe.parent_path().c_str(),&start,&process)){
+    const bool association=argc==4&&std::wstring(argv[3])==L"--association";
+    if(association){
+        // Use the installer-created class directly. Service sessions do not merge
+        // the per-user classes into HKCR. Never change the user's default handler.
+        HKEY handler=nullptr;
+        if(RegOpenKeyExW(HKEY_CURRENT_USER,L"Software\\Classes\\Keyfall.MIDI",0,KEY_READ|KEY_WOW64_64KEY,&handler)!=ERROR_SUCCESS){
+            std::puts("Missing Keyfall.MIDI registration");return 2;
+        }
+        SHELLEXECUTEINFOW open{};
+        open.cbSize=sizeof(open);
+        open.fMask=SEE_MASK_CLASSKEY|SEE_MASK_NOCLOSEPROCESS|SEE_MASK_NOASYNC|SEE_MASK_FLAG_NO_UI;
+        open.hkeyClass=handler;
+        open.lpVerb=L"open";
+        open.lpFile=argv[2];
+        open.nShow=SW_SHOWNORMAL;
+        const auto started=ShellExecuteExW(&open);
+        const auto error=GetLastError();
+        RegCloseKey(handler);
+        if(!started||!open.hProcess){
+            std::printf("ShellExecuteEx: %lu\n",error);return 2;
+        }
+        process.hProcess=open.hProcess;
+        process.dwProcessId=GetProcessId(open.hProcess);
+        wchar_t actual[32768];
+        DWORD length=32768;
+        if(!QueryFullProcessImageNameW(open.hProcess,0,actual,&length)||!std::filesystem::equivalent(actual,exe)){
+            std::puts("Unexpected MIDI handler");CloseHandle(open.hProcess);return 2;
+        }
+    }else if(!CreateProcessW(exe.c_str(),cmd.data(),nullptr,nullptr,FALSE,0,nullptr,exe.parent_path().c_str(),&start,&process)){
         std::printf("CreateProcess: %lu\n",GetLastError());return 2;
     }
     Window w{process.dwProcessId};
+    DWORD session=0;
+    const bool service=association&&ProcessIdToSessionId(w.pid,&session)&&session==0;
     int result=1;
     auto findWindows=[&](){
         w.main=w.dialog=nullptr;
-        EnumThreadWindows(process.dwThreadId,find,LPARAM(&w));
+        if(association)EnumWindows(find,LPARAM(&w));
+        else EnumThreadWindows(process.dwThreadId,find,LPARAM(&w));
     };
     for(int i=0;i<40;i++){
         if(WaitForSingleObject(process.hProcess,100)==WAIT_OBJECT_0)break;
@@ -48,9 +80,13 @@ int wmain(int argc,wchar_t**argv){
         GetWindowTextW(w.main,title,1024);
         RECT client{};GetClientRect(w.main,&client);
         if(i==2||i==15)std::printf("Title length %zu, visible %d, style %lx, client %ld x %ld\n",wcslen(title),IsWindowVisible(w.main),GetWindowLongW(w.main,GWL_STYLE),client.right,client.bottom);
-        if(!IsWindowVisible(w.main))continue;
+        // A service desktop is hidden, even when the player has shown its window.
+        if(!IsWindowVisible(w.main)&&!(service&&(GetWindowLongW(w.main,GWL_STYLE)&WS_VISIBLE)))continue;
         if(!std::wcsstr(title,L"Keyfall")||wcslen(title)<10||client.right<300||client.bottom<200)continue;
-        std::printf("Demo window visible. Client area %ld x %ld\n",client.right,client.bottom);
+        if(association&&title!=std::filesystem::path(argv[2]).stem().wstring()+L"  —  Keyfall"){
+            std::puts("The requested MIDI file was not loaded");break;
+        }
+        std::printf("Player window ready%s. Client area %ld x %ld\n",service?" in session 0":"",client.right,client.bottom);
         bool ok=true;
         std::vector<int> keys{VK_F1,VK_ESCAPE,'N','N','F','F',VK_RIGHT,VK_LEFT,VK_HOME};
         // Only use --transport in a clean QA profile with Keyfall volume set to zero.
@@ -85,7 +121,8 @@ int wmain(int argc,wchar_t**argv){
         if(WaitForSingleObject(process.hProcess,1500)!=WAIT_OBJECT_0)TerminateProcess(process.hProcess,100);
     }
     DWORD code=0;GetExitCodeProcess(process.hProcess,&code);
-    CloseHandle(process.hThread);CloseHandle(process.hProcess);
+    if(process.hThread)CloseHandle(process.hThread);
+    CloseHandle(process.hProcess);
     std::printf("Exit code %lu\n",code);
     return code?3:result;
 }

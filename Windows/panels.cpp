@@ -200,7 +200,7 @@ void UI::sidebar(Canvas& c, Rect r) {
         for (int i = 0; i < 3; ++i)
             tile(c, cell({x, top + 12, w, 32}, i, 3), Cmd::tab, i, tabs[i], i == tab, 12);
         const float start = top + 47;
-        constexpr float extents[] = {370, 425, 377};
+        constexpr float extents[] = {443, 425, 377};
         beginList(c, {r.x, start, r.w, bottom - start}, extents[std::clamp(tab, 0, 2)]);
         float y = start - scroll;
         auto row = [&](float h = 32.f, float gap = 5.f) {
@@ -237,6 +237,9 @@ void UI::sidebar(Canvas& c, Rect r) {
             tile(c, cell(play, 1, 2), Cmd::focus, 0, L"专注模式", focus);
             const bool connected = !device.empty() && device != L"未连接";
             tile(c, row(36), Cmd::midi, 0, (connected ? device : std::wstring(L"选择 MIDI 键盘")) + L"  ▾", connected);
+            heading(L"MIDI 默认应用", L".mid 和 .midi 需分别设置");
+            tile(c, row(36), Cmd::defaultApps, 0,
+                 registeredPlayer ? L"打开 Windows 默认应用设置" : L"如何将 Keyfall 设为默认应用");
         } else if (tab == 1) {
             heading(L"配色方案");
             auto presets = row();

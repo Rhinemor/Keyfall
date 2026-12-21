@@ -40,6 +40,7 @@ Windows 测试使用同架构的 MinGW 编译器，复用 Scripts/windows.py 的
 - tests/midi.cpp 和 tests/roll.cpp 分别链接 midi.o 和 roll.o。Windows 上的 MIDI 测试入口需要 -municode。
 - tests/preview.cpp 链接 ui.o、panels.o、prefs.o、midi.o、roll.o 以及系统 D2D、DirectWrite、COM 和 Windows Imaging Component 库。用 -municode 编译，参数依次为程序目录、输出目录、暮紫底栏.json 路径。生成六张实际渲染的 PNG。
 - tests/launch.cpp 用 -municode 编译，在桌面会话里打开指定的 Keyfall.exe，检查主窗口、快捷键和正常退出。第二个参数可指定 MIDI。在隔离的测试账户中将 Keyfall 音量设为零后，才使用第三个参数 --transport 触发连续播放和跳转测试。
+- 安装版文件关联测试使用 `launch.exe "已安装的 Keyfall.exe 路径" "外部曲目完整路径.mid" --association`。通过 Windows Shell 指定 Keyfall.MIDI 打开文件，核对实际程序路径和曲目标题，不更改系统默认播放器。可用带中文和空格的外部文件分别检查 .mid 和 .midi。
 
 ## 依赖和授权
 

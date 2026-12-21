@@ -1,4 +1,4 @@
-Keyfall 1.0.1  |  Windows 10 / 11 @ARCH@
+Keyfall @VERSION@  |  Windows 10 / 11 @ARCH@
 
 在 Windows 设置的“系统 → 关于”中查看系统类型。
 使用 Intel 或 AMD 的 x64 电脑请选择 x64 版，ARM 电脑请选择 ARM64 版。
@@ -12,6 +12,21 @@ Keyfall 1.0.1  |  Windows 10 / 11 @ARCH@
 .mid、.midi 或 .rmi 文件。支持标准 MIDI 格式 0、1 和 RIFF MIDI。
 也可直接将 MIDI 文件拖入窗口。按空格开始播放，音符落到击键线时，
 对应的琴键会亮起。
+
+双击 MIDI 文件时用 Keyfall 打开
+
+安装版会把 Keyfall 加入可选应用，保留你原来的默认应用。要更改默认应用，
+按 Ctrl+, 打开“设置 → 显示与练习”，在“MIDI 默认应用”下点击
+“打开 Windows 默认应用设置”。分别为 .mid 和 .midi 选择 Keyfall。
+如果 Windows 打开默认应用列表，请搜索 Keyfall，或选择“按文件类型
+指定默认应用”，找到对应的扩展名。
+
+免安装版请先把解压后的文件夹放到固定位置。右键单击一个 .mid 文件，
+选择“打开方式 → 选择其他应用”，在电脑上浏览并选择该文件夹中的
+Keyfall.exe。点击“始终”，或勾选“始终使用此应用”后确认。
+如需关联 .midi，请对一个 .midi 文件重复以上步骤。可在 Keyfall 的
+“设置 → 显示与练习 → 如何将 Keyfall 设为默认应用”查看当前程序路径。
+移动免安装版后，需重新选择新的程序路径。
 
 练习与配器
 

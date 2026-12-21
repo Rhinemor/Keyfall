@@ -11,6 +11,12 @@ SetCompressor /FINAL zlib
 !include "${FILES}"
 
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Keyfall"
+!define MIDI_PROGID "Keyfall.MIDI"
+!define MIDI_CLASS "Software\Classes\${MIDI_PROGID}"
+!define APP_CLASS "Software\Classes\Applications\Keyfall.exe"
+!define CAPABILITIES "Software\Keyfall\Capabilities"
+!define OPEN_COMMAND '"$INSTDIR\Keyfall.exe" "%1"'
+!define APP_ICON '"$INSTDIR\Keyfall.exe",0'
 Name "Keyfall (${ARCH})"
 OutFile "${OUTPUT}"
 InstallDir "$LOCALAPPDATA\Programs\Keyfall"
@@ -59,6 +65,80 @@ Function .onInit
   !endif
 FunctionEnd
 
+; Advertise supported formats. Windows keeps control of the user's defaults.
+!macro SupportExtension ext
+  WriteRegStr HKCU "Software\Classes\${ext}\OpenWithProgids" "${MIDI_PROGID}" ""
+  WriteRegStr HKCU "${APP_CLASS}\SupportedTypes" "${ext}" ""
+  WriteRegStr HKCU "${CAPABILITIES}\FileAssociations" "${ext}" "${MIDI_PROGID}"
+!macroend
+
+Function RegisterMIDI
+  WriteRegStr HKCU "${MIDI_CLASS}" "" "MIDI 乐曲"
+  WriteRegStr HKCU "${MIDI_CLASS}\DefaultIcon" "" '${APP_ICON}'
+  WriteRegStr HKCU "${MIDI_CLASS}\shell\open\command" "" '${OPEN_COMMAND}'
+  WriteRegStr HKCU "${APP_CLASS}" "FriendlyAppName" "Keyfall"
+  WriteRegStr HKCU "${APP_CLASS}\shell\open\command" "" '${OPEN_COMMAND}'
+  WriteRegStr HKCU "${CAPABILITIES}" "ApplicationName" "Keyfall"
+  WriteRegStr HKCU "${CAPABILITIES}" "ApplicationDescription" "播放 MIDI 乐曲，跟随瀑布音符练习。"
+  WriteRegStr HKCU "${CAPABILITIES}" "ApplicationIcon" '${APP_ICON}'
+  !insertmacro SupportExtension ".mid"
+  !insertmacro SupportExtension ".midi"
+  WriteRegStr HKCU "Software\RegisteredApplications" "Keyfall" "${CAPABILITIES}"
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+FunctionEnd
+
+!macro RemoveOpenVerb root
+  DeleteRegValue HKCU "${root}\shell\open\command" ""
+  DeleteRegKey /ifempty HKCU "${root}\shell\open\command"
+  DeleteRegKey /ifempty HKCU "${root}\shell\open"
+  DeleteRegKey /ifempty HKCU "${root}\shell"
+!macroend
+
+!macro RemoveOpenWith ext
+  DeleteRegValue HKCU "Software\Classes\${ext}\OpenWithProgids" "${MIDI_PROGID}"
+  DeleteRegKey /ifempty HKCU "Software\Classes\${ext}\OpenWithProgids"
+  DeleteRegKey /ifempty HKCU "Software\Classes\${ext}"
+!macroend
+
+Function un.UnregisterMIDI
+  ; A newer installation or a different copy may own any of these entries.
+  ReadRegStr $1 HKCU "${MIDI_CLASS}\shell\open\command" ""
+  ${If} $1 == '${OPEN_COMMAND}'
+    !insertmacro RemoveOpenWith ".mid"
+    !insertmacro RemoveOpenWith ".midi"
+    !insertmacro RemoveOpenVerb "${MIDI_CLASS}"
+    DeleteRegValue HKCU "${MIDI_CLASS}\DefaultIcon" ""
+    DeleteRegKey /ifempty HKCU "${MIDI_CLASS}\DefaultIcon"
+    DeleteRegValue HKCU "${MIDI_CLASS}" ""
+    DeleteRegKey /ifempty HKCU "${MIDI_CLASS}"
+  ${EndIf}
+  ReadRegStr $1 HKCU "${APP_CLASS}\shell\open\command" ""
+  ${If} $1 == '${OPEN_COMMAND}'
+    !insertmacro RemoveOpenVerb "${APP_CLASS}"
+    DeleteRegValue HKCU "${APP_CLASS}\SupportedTypes" ".mid"
+    DeleteRegValue HKCU "${APP_CLASS}\SupportedTypes" ".midi"
+    DeleteRegKey /ifempty HKCU "${APP_CLASS}\SupportedTypes"
+    DeleteRegValue HKCU "${APP_CLASS}" "FriendlyAppName"
+    DeleteRegKey /ifempty HKCU "${APP_CLASS}"
+  ${EndIf}
+  ReadRegStr $1 HKCU "${CAPABILITIES}" "ApplicationIcon"
+  ${If} $1 == '${APP_ICON}'
+    ReadRegStr $1 HKCU "Software\RegisteredApplications" "Keyfall"
+    ${If} $1 == "${CAPABILITIES}"
+      DeleteRegValue HKCU "Software\RegisteredApplications" "Keyfall"
+    ${EndIf}
+    DeleteRegValue HKCU "${CAPABILITIES}\FileAssociations" ".mid"
+    DeleteRegValue HKCU "${CAPABILITIES}\FileAssociations" ".midi"
+    DeleteRegKey /ifempty HKCU "${CAPABILITIES}\FileAssociations"
+    DeleteRegValue HKCU "${CAPABILITIES}" "ApplicationName"
+    DeleteRegValue HKCU "${CAPABILITIES}" "ApplicationDescription"
+    DeleteRegValue HKCU "${CAPABILITIES}" "ApplicationIcon"
+    DeleteRegKey /ifempty HKCU "${CAPABILITIES}"
+    DeleteRegKey /ifempty HKCU "Software\Keyfall"
+  ${EndIf}
+  System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
+FunctionEnd
+
 Section "Keyfall"
   SetShellVarContext current
   SetRegView 64
@@ -76,6 +156,7 @@ Section "Keyfall"
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "EstimatedSize" ${SIZE}
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoModify" 1
   WriteRegDWORD HKCU "${UNINSTALL_KEY}" "NoRepair" 1
+  Call RegisterMIDI
 SectionEnd
 
 Section "Uninstall"
@@ -92,6 +173,7 @@ Section "Uninstall"
   RMDir "$INSTDIR"
   ReadRegStr $0 HKCU "${UNINSTALL_KEY}" "InstallLocation"
   ${If} $0 == "$INSTDIR"
+    Call un.UnregisterMIDI
     Delete "$SMPROGRAMS\Keyfall.lnk"
     DeleteRegKey HKCU "${UNINSTALL_KEY}"
   ${EndIf}
